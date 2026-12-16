@@ -1,0 +1,34 @@
+=== INDEPENDENT SPEC VERIFICATION REPORT ===
+Target : docs/specs/booking-window.md
+Source : docs/team-answers.md
+Date   : 2026-12-16 07:16:48
+
+[1] CHECK 6 TEAM-ANSWERS RULES IN SPEC:
+  [PASS] R1: Max 14 days & include day 14
+  [PASS] R2: Today allowed, past disallowed
+  [PASS] R3: Existing bookings >14d kept
+  [PASS] R4: Server must reject (not UI only)
+  [PASS] R5: Error shows max allowed date
+  [PASS] R6: No admin screen
+
+[2] CHECK FORBIDDEN / AMBIGUOUS PHRASES FROM ORIGINAL SPEC:
+  [PASS (0 matches)] 'một tháng'
+  [PASS (0 matches)] 'Nếu muốn'
+  [PASS (0 matches)] 'bị hủy hoặc giữ nguyên'
+  [PASS (0 matches)] 'có thể được tính hoặc không'
+  [PASS (0 matches)] 'Đổi giờ một lịch không cần kiểm'
+  [PASS (0 matches)] 'xử lý hợp lý'
+  [PASS (0 matches)] 'web từ chối'
+  [PASS (0 matches)] 'kiểm ở màn Đặt phòng'
+
+[3] CHECK ACCEPTANCE CRITERIA BOUNDARIES & NEGATIVE CASES:
+  [PASS] AC-Happy: today..day 14 succeeds
+  [PASS] AC-Boundary/Negative: <today or >=day 15 rejected
+  [PASS] AC-ErrorMsg: max allowed date in message
+  [PASS] AC-Legacy: existing >14d booking preserved
+
+[4] DELIVERABLES CHECK:
+  [PASS] docs/bang-cho-ho.md exists
+  [PASS] ai-log.md exists
+
+OVERALL RESULT: ALL CHECKS PASSED

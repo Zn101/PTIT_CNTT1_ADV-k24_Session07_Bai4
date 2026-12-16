@@ -1,25 +1,23 @@
-# Nhật ký AI
+# Nhật ký giao việc
 
-## 2026-12-15
+## 1. Lời giao đã dùng
 
-### Nhiệm vụ
+| Lần | Lời giao (chép nguyên văn) | Agent trả về gì | Bạn kiểm thế nào |
+|---|---|---|---|
+| 1 | `Hãy đóng vai một reviewer độc lập trong hội thoại mới. Đọc team-answers.md tại c:\Users\hungt\Downloads\homework-session-07-bank\ex04\docs\team-answers.md và đối chiếu với bản spec gốc dưới đây (trước khi sửa) để liệt kê các chỗ hở (bỏ ngỏ / tự thêm / đổi điều đã chốt / thiếu): ... Trả về danh sách các chỗ hở tìm được, phân loại rõ và đề xuất cách chốt. Không sửa file nào.` | Agent trả về danh sách các chỗ hở chia 4 nhóm (1 tháng vs 14 ngày, kiểm ở màn hình vs máy chủ, màn quản trị, lịch cũ và ngày biên, lỗi lệch 1 ngày, múi giờ, đổi giờ/đổi ngày, đặt lịch lặp, tiêu chí nghiệm thu). | Tự đọc đối chiếu từng ý agent nêu với bảng 8 chỗ hở đã lập trước trong `docs/bang-cho-ho.md` và đối chiếu lại từng dòng của `docs/team-answers.md`. Phát hiện agent có tìm thêm được nguy cơ lệch 1 ngày và múi giờ, nhưng phân loại nhầm chiều ("tự thêm") và đề xuất giữ lại câu tự thêm *"Đổi giờ một lịch không cần kiểm giới hạn"*. |
+| 2 | `Dựa trên bảng chỗ hở trong docs/bang-cho-ho.md và các điều đã chốt trong docs/team-answers.md, hãy sửa lại file docs/specs/booking-window.md để khớp hoàn toàn với những điều đã chốt, bỏ các chỗ nói hai đường và các quy tắc tự thêm; bổ sung đủ tiêu chí nghiệm thu cho đường đúng, đường sai và ngày ranh giới. Chỉ sửa tài liệu spec, tuyệt đối không viết code.` | Agent cập nhật `docs/specs/booking-window.md` với 5 mục đầy đủ: giới hạn 14 ngày (tính cả hôm nay và ngày thứ 14), không làm màn quản trị, máy chủ bắt buộc từ chối, lời báo ghi rõ ngày xa nhất, giữ nguyên lịch cũ > 14 ngày, ghi rõ chưa chốt quy tắc đổi lịch, và 4 tiêu chí nghiệm thu cụ thể. | Đọc lại từng dòng của `docs/specs/booking-window.md` sau sửa, đối chiếu 1-1 với cả 6 gạch đầu dòng trong `docs/team-answers.md`, đồng thời chạy script kiểm tra độc lập (xem `evidence/verification-report.txt` và `evidence/spec-verification.png`) để xác nhận 6/6 điều đã chốt có mặt và 0 cụm từ mơ hồ/sai sót từ bản gốc còn sót lại. |
 
-* So sánh `doc/specs/booking-window.md` với `docs/team-answers.md`.
-* Sửa tài liệu đặc tả (spec) để thiết lập giới hạn đặt phòng rõ ràng và không mâu thuẫn với quyết định đã chốt.
+## 2. Quyết định đã chốt
 
-### Thay đổi
+| Tình huống | Bạn chọn | Lý do |
+|---|---|---|
+| Spec gốc có câu *"Đổi giờ một lịch không cần kiểm giới hạn vì ngày không đổi"* và agent duyệt ở lần 1 cũng đề xuất giữ lại câu này | Loại bỏ quy tắc miễn kiểm tra này; ghi rõ trong spec là `team-answers.md` chưa chốt quy tắc cho thao tác đổi lịch/đổi giờ nên không tự suy rộng. | Vì `team-answers.md` không hề nhắc tới thao tác đổi giờ hay đổi lịch. Nếu giữ lại câu tự thêm này, dev có thể cho phép sửa một lịch cũ vượt 14 ngày hoặc bỏ qua kiểm tra khi team chưa hề đồng ý. Khi chưa có câu trả lời chính thức từ team, giữ nguyên nguyên tắc "không tự bịa thêm quy tắc" là an toàn nhất. |
+| Cách diễn đạt *"tối đa 14 ngày kể từ hôm nay, tính cả ngày thứ 14"* có thể gây hiểu nhầm lệch 1 ngày (off-by-one) | Ghi tách bạch trong mục Trường hợp biên và Tiêu chí nghiệm thu: ngày hiện tại nằm trong khoảng cho phép, ngày thứ 14 nằm trong khoảng cho phép, từ ngày thứ 15 trở đi nằm ngoài khoảng cho phép. | Vì agent ở hội thoại mới chỉ ra đúng rủi ro dev/QA hiểu nhầm giữa `today + 13` và `today + 14`. Việc nêu tường minh cả ngày thứ 14 (được phép) lẫn ngày thứ 15 (bị từ chối) giúp ranh giới kiểm thử rõ ràng tuyệt đối, không còn chỗ cho suy đoán. |
+| Nội dung lời báo khi người dùng chọn ngày đã qua | Yêu cầu máy chủ từ chối với lời báo phù hợp, tách riêng với lỗi ngày quá xa (chỉ lỗi ngày quá xa mới bắt buộc ghi rõ ngày xa nhất còn được đặt). | Vì ngày đã qua nằm ở quá khứ, nếu ép dùng chung câu báo "ngày xa nhất còn đặt được" sẽ vô nghĩa và gây khó hiểu cho người dùng. Tách riêng hai nhánh thông báo vừa đúng logic vừa bám sát `team-answers.md`. |
+| Agent gợi ý bổ sung quy định cho đặt lịch lặp (recurring booking) và múi giờ chi tiết | Không đưa vào spec `booking-window.md` lần này. | Vì bài toán và `team-answers.md` chỉ xử lý phạm vi đặt phòng theo ngày trong buổi hỏi đáp hiện tại; tự đưa thêm tính năng đặt lịch lặp vào spec sẽ làm phình phạm vi và vi phạm quy tắc không tự thêm ngoài điều đã chốt. |
 
-* Giới hạn đặt phòng được sửa thành tối đa 14 ngày kể từ hôm nay, tính cả ngày thứ 14.
-* Bỏ yêu cầu thêm màn hình quản trị để thay đổi số ngày.
-* Thêm quy tắc: hôm nay đặt được; ngày đã qua không đặt được.
-* Yêu cầu máy chủ từ chối đặt phòng, không chỉ chặn trên giao diện.
-* Yêu cầu thông báo lỗi "ngày quá xa" phải chỉ rõ ngày xa nhất còn đặt được.
-* Giữ nguyên lịch đã đặt từ trước, kể cả lịch xa hơn 14 ngày.
-* Loại bỏ quy tắc suy rộng về việc dời lịch sang ngày mới; ghi rõ thao tác này chưa được team chốt.
-* Bỏ câu mơ hồ "xử lý hợp lý" và thay bằng các tiêu chí nghiệm thu đo lường được.
+## 3. Một chỗ agent làm lệch, làm thiếu hoặc tự đoán
 
-### Kiểm tra
-
-* Đã đọc lại `booking-window.md` sau khi sửa.
-* Đã kiểm tra lại với các quyết định trong `team-answers.md`.
-* Không thấy thay đổi nào tạo ra yêu cầu trái với quyết định đã chốt.
+- **Lệch gì:** Ở lần giao thứ 1 (nhờ agent duyệt bản spec gốc ở hội thoại mới), agent mắc hai lỗi: (1) xếp các yêu cầu nằm trong `docs/team-answers.md` như *"Lời báo ghi rõ ngày xa nhất còn đặt được"* và *"Máy chủ phải từ chối"* vào mục **"Tự thêm"** thay vì nhận ra spec gốc bị **thiếu / đổi điều đã chốt**; (2) tự đề xuất giữ lại câu *"Đổi giờ một lịch không cần kiểm giới hạn vì ngày không đổi"* từ spec gốc dù điều này không có trong `team-answers.md`.
+- **Phát hiện bằng cách nào:** Khi đối chiếu phản hồi của agent với bảng chỗ hở tôi tự đọc trước đó trong `docs/bang-cho-ho.md` và rà từng gạch đầu dòng trong `docs/team-answers.md`, tôi thấy agent đang lấy spec gốc làm chuẩn ngược lại so với `team-answers.md`.
+- **Đã xử lý và kiểm lại ra sao:** Tôi bác bỏ đề xuất giữ câu *"Đổi giờ một lịch không cần kiểm giới hạn"*, yêu cầu sửa spec theo hướng ghi rõ thao tác đổi lịch chưa được `team-answers.md` chốt nên không suy rộng. Sau khi sửa `docs/specs/booking-window.md`, tôi đọc lại toàn bộ file và chạy kiểm tra độc lập bằng script đối chiếu từng quy tắc trong `team-answers.md` và quét các cụm từ mơ hồ/sai sót (lưu kết quả ở `evidence/`).
